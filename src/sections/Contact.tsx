@@ -11,6 +11,7 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,11 +45,16 @@ export default function Contact() {
     e.preventDefault();
     if (!formRef.current) return;
 
+    if (!accessKey) {
+      setError('Missing Web3Forms access key.');
+      return;
+    }
+
     setSending(true);
     setError('');
 
     const formData = new FormData(formRef.current);
-    formData.append('access_key', '9cd651f3-9166-4856-b82a-43c2d89aa5a8');
+    formData.append('access_key', accessKey);
 
     try {
       const response = await fetch('https://api.web3forms.com/submit', {
